@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Common/Common.csproj" />
+  <Project Path="Puzzle1/Puzzle1.csproj" />
+  <Project Path="Puzzle2/Puzzle2.csproj" />
+  <Project Path="Puzzle3/Puzzle3.csproj" />
+</Solution>
