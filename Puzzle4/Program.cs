@@ -53,23 +53,18 @@ int minSteps(string input) {
 }
 
 int minStepsNoWildcards(string input) {
-    var min = int.MaxValue;
     string? foundPattern = null;
     for (var i = 1; i < input.Length; i++) {
         var part = input[..i];
-        var copy = string.Concat(Enumerable.Repeat(part, (int)Math.Floor((double)input.Length / part.Length)));
-        if (input.StartsWith(copy)) {
-            min = Math.Min(min, part.Length);
+        var printed = string.Concat(Enumerable.Repeat(part, input.Length / part.Length + 1))[..input.Length];
+        if (printed == input) {
             foundPattern = part;
+            return i; // first match is the smallest
         }
     }
 
     // if no repeating pattern is found, the minimum steps is the length of the input
-    if (min == int.MaxValue) {
-        return input.Length;
-    } else {
-        return min;
-    } 
+    return input.Length;
 }
 
 enum Colors {
