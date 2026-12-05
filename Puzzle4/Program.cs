@@ -11,60 +11,58 @@ using System.Text;
 // Console.WriteLine($"o??v???y {minSteps("o??v???y")}");
 // Console.WriteLine($"??bg?v?? {minSteps("??bg?v??")}");
 // Console.WriteLine($"??b?????  {minSteps("??b?????")}");
-Console.WriteLine($"yo {minSteps("yo")}");
+// Console.WriteLine($"yo {minSteps("yo")}");
 #endregion
 
-long sum = 0;
-foreach (var line in File.ReadLines("input.txt")) {
-    var steps = minSteps(line);
-    Console.WriteLine($"Line: {line}, Steps: {steps}");
-    sum += steps;
+# region partt
+part1();
+void part1() {
+    long sum = 0;
+    foreach (var line in File.ReadLines("input.txt")) {
+        var steps = minSteps(line);
+        Console.WriteLine($"Line: {line}, Steps: {steps}");
+        sum += steps;
+    }
+    Console.WriteLine(sum);
 }
-Console.WriteLine(sum);
+#endregion
+
+# region part2
+part2();
+void part2() {
+    var full = string.Join(string.Empty, File.ReadLines("input.txt"));
+    Console.WriteLine($"Full: {full}, Steps: {minSteps(full)}");
+}       
+#endregion
 
 int minSteps(string input) {
-    // all wildcards
-    if (!input.Any(c => c != '?')) {
-        return 1;
-    }
-    
-    // find all wildcard positions
-    var wildcardIndex = input.Select((c, i) => (c, i)).Where(x => x.c == '?').Select(x => x.i).ToList();
-    if (wildcardIndex.Count == 0) {
-        return minStepsNoWildcards(input); // no wildcards, just compute directly
-    }
-    
-    // compute all combinations of colors for the wildcard positions
-    var min = int.MaxValue;
-    foreach (var combination in Enum.GetValues<Colors>().Permutations(wildcardIndex.Count)) {
-        var copy = new StringBuilder(input);
-        for (var i = 0; i < wildcardIndex.Count; i++) {
-            copy[wildcardIndex[i]] = combination[i].ToString()[0];
-        }
-
-        var oldMin = min;
-        min = Math.Min(min, minStepsNoWildcards(copy.ToString()));
-        if (min != oldMin) {
-            Console.WriteLine($"New min found: {min} for combination {string.Join("", combination)} => {copy}");
+    for (var n = 1; n < input.Length; n++) {
+        if (validatePattern(input, n)) {
+            return n;
         }
     }
 
-    return min;
+    // no pattern found, return length of input
+    return input.Length;
 }
 
-int minStepsNoWildcards(string input) {
-    string? foundPattern = null;
-    for (var i = 1; i < input.Length; i++) {
-        var part = input[..i];
-        var printed = string.Concat(Enumerable.Repeat(part, input.Length / part.Length + 1))[..input.Length];
-        if (printed == input) {
-            foundPattern = part;
-            return i; // first match is the smallest
+bool validatePattern(string input, int length) {
+    var pattern = input[..length].ToCharArray();
+    for (var n = length; n < input.Length; n++) {
+        var c = input[n];
+        if (c == '?') {
+            continue; // can be any colour, so skip this one
+        }
+        
+        var slot = n % length;
+        if (pattern[slot] == '?') {
+            pattern[slot] = c;   // first known colour fixes this slot
+        } else if (pattern[slot] != c) {
+            return false; // mismatch, so pattern is invalid
         }
     }
 
-    // if no repeating pattern is found, the minimum steps is the length of the input
-    return input.Length;
+    return true; // all slots match, so pattern is valid
 }
 
 enum Colors {
