@@ -18,7 +18,7 @@
       "type": "pickString",
       "description": "Which puzzle?",
       "options": ["Puzzle1", "Puzzle2", "Puzzle3", "Puzzle4", "Puzzle5", "Puzzle6", "Puzzle7", "Puzzle8", "Puzzle9", "Puzzle10", "Puzzle11", "Puzzle12"],
-      "default": "Puzzle5${cwd}"
+      "default": "Puzzle6"
     }
   ]
 }
