@@ -15,15 +15,14 @@ void part1() {
     
     var uniqueNumbers = new HashSet<int>();
     foreach (var operationSet in combinedOperations) {
-        var currentValue = "0";
+        var currentValue = 0;
         foreach (var op in operationSet) {
             currentValue = executeOperations(currentValue, op);
         }
 
-        var number = int.Parse(currentValue);
-        if (number != 0) {
+        if (currentValue != 0) {
             Console.WriteLine($"Operations: {string.Join(", ", operationSet)} => Result: {currentValue}");
-            uniqueNumbers.Add(number);
+            uniqueNumbers.Add(currentValue);
         }
     }
 
@@ -32,23 +31,23 @@ void part1() {
 }
 #endregion
 
-string executeOperations(string current, string op) {
+static int executeOperations(int current, string op) {
     if (op == "bksp") {
-        return current.Length > 1 ? current[..^1] : "0";
+        return current > 0 ? current / 10 : 0;
     } else if (op == "oct") {
-        return Convert.ToString(int.Parse(current), 8);
+        return int.Parse(Convert.ToString(current, 8));
     } else if (op.Contains("->")) {
         var parts = op.Split("->");
-        return current.Replace(parts[0], parts[1]);
+        return int.Parse(current.ToString().Replace(parts[0], parts[1]));
     }
 
     switch (op[0]) {
         case var digit when char.IsDigit(digit):
-            return current != "0" ? current + digit : digit.ToString();
+            return current * 10 + int.Parse(op);
         case '*':
-            return (int.Parse(current) * int.Parse(op[1..])).ToString();
+            return current * int.Parse(op[1..]);
         case '/':
-            return (int.Parse(current) / int.Parse(op[1..])).ToString();
+            return current / int.Parse(op[1..]);
         default:
             break;
 
