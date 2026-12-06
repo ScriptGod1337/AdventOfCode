@@ -8,7 +8,7 @@ var input = "[*9] [0->5] [1->9] [*6] [9] [/2] [6] [oct] [bksp]";
 var ops = input.Split(' ').Select(s => s.Replace("[", "").Replace("]", "")).ToList();
 
 #region par1
-part1();
+// part1();
 void part1() {
     // generate all permutations of the operations with lengths 1, 2, and 3
     var combinedOperations = ops.Permutations(1).Concat(ops.Permutations(2)).Concat(ops.Permutations(3));
@@ -24,6 +24,35 @@ void part1() {
             Console.WriteLine($"Operations: {string.Join(", ", operationSet)} => Result: {currentValue}");
             uniqueNumbers.Add(currentValue);
         }
+    }
+
+    Console.WriteLine($"Total unique numbers: {uniqueNumbers.Count}");
+    Console.WriteLine($"Sum of unique numbers: {uniqueNumbers.Sum()}");
+}
+#endregion
+
+#region part2
+part2();
+void part2() {
+    var visited = new HashSet<(int, string)>();
+    var uniqueNumbers = new HashSet<int>();
+
+    ops.ForEach(op => dfs(0, op));
+
+    void dfs(int currentValue, string op) {
+        // if we've already visited this state, return
+        if (visited.Contains((currentValue, op))) {
+            return;
+        }
+        visited.Add((currentValue, op));
+
+        // execute the operation and get the new value
+        var newValue = executeOperations(currentValue, op);
+        if (newValue <= 9999) {
+            uniqueNumbers.Add(newValue);
+            ops.ForEach(nextOp => dfs(newValue, nextOp));
+        }
+        // else, no new value is generated, so we don't continue this path
     }
 
     Console.WriteLine($"Total unique numbers: {uniqueNumbers.Count}");
