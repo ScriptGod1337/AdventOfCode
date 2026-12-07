@@ -2,39 +2,42 @@ using System.Diagnostics;
 using Common;
 
 #region part1
-// part1();
+part1();
 void part1() {
     var tree = loadTree();
 
     // select nodes with exactly 2 adjacent nodes -> edge
-    var edgeNodes = tree.AdjacencyList.Where(kvp => kvp.Value.Count == 2).ToList();
-    Debug.Assert(edgeNodes.Count == 4);
+    var cornerNodes = tree.AdjacencyList
+        .Where(kvp => kvp.Value.Count == 2)
+        .Select(kvp => kvp.Key)
+        .ToList();
+    Debug.Assert(cornerNodes.Count == 4);
 
     // calculate cost to each edge node for all other nodes
-    var costToNodeEdge1 = calculateCostToNode(edgeNodes[0].Key);
-    var costToNodeEdge2 = calculateCostToNode(edgeNodes[1].Key);
-    var costToNodeEdge3 = calculateCostToNode(edgeNodes[2].Key);
-    var costToNodeEdge4 = calculateCostToNode(edgeNodes[3].Key);
+    var costToNodeCorner1 = calculateCostToNode(cornerNodes[0]);
+    var costToNodeCorner2 = calculateCostToNode(cornerNodes[1]);
+    var costToNodeCorner3 = calculateCostToNode(cornerNodes[2]);
+    var costToNodeCorner4 = calculateCostToNode(cornerNodes[3]);
 
     var mid = tree.Nodes
-        .Where(node => !edgeNodes.Any(edge => edge.Key == node)) // exclude edge nodes
+        .Where(node => !cornerNodes.Any(edge => edge == node)) // exclude edge nodes
         .Where(node =>
             // check if the node has equal cost to all edge nodes
-            costToNodeEdge1[node] == costToNodeEdge2[node]
-            && costToNodeEdge2[node] == costToNodeEdge3[node]
-            && costToNodeEdge3[node] == costToNodeEdge4[node]).ToList();
+            costToNodeCorner1[node] == costToNodeCorner2[node]
+            && costToNodeCorner2[node] == costToNodeCorner3[node]
+            && costToNodeCorner3[node] == costToNodeCorner4[node]).ToList();
 
     Console.WriteLine($"Mid node: {mid.First()}");
 
-    Dictionary<int, double> calculateCostToNode(int edge) {
+    Dictionary<int, double> calculateCostToNode(int corner) {
         var costToNode = new Dictionary<int, double>();
         foreach (var node in tree.Nodes) {
             // skip the selected edge node
-            if (edge == node) {
+            if (corner == node) {
                 continue;
             }
 
-            if (tree.TryShortestPath(edge, node, _ => 1, out var path, out var totalCost)) {
+            if (tree.TryShortestPath(corner, node, _ => 1, out var path, out var totalCost)) {
                 costToNode[node] = totalCost;
             }
         }
