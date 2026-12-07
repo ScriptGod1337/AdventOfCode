@@ -116,6 +116,23 @@ void part2() {
         }
     }
 
+    Vector2D? findCommonDistance(Dictionary<int, Vector2D> grid) {
+        // locate known nodes in the grid
+        Vector2D? distance = null;
+        foreach (var (k, v) in knownNodes) {
+            var foundPos = locateNode(grid, k);
+            var currentDistance = v - foundPos;
+            if (distance == null) {
+                distance = currentDistance;
+            } else if (distance != currentDistance) {
+                distance = null; // different distance
+                break;
+            }
+        }
+
+        return distance;
+    }
+
     Vector2D locateNode(Dictionary<int, Vector2D> grid, int node) {
         // Any corner serves as origin
         var origin = grid.First();
@@ -141,23 +158,6 @@ void part2() {
         }
 
         return (long)totalCost;
-    }
-
-    Vector2D? findCommonDistance(Dictionary<int, Vector2D> grid) {
-        // locate known nodes in the grid
-        Vector2D? distance = null;
-        foreach (var (k, v) in knownNodes) {
-            var foundPos = locateNode(grid, k);
-            var currentDistance = v - foundPos;
-            if (distance == null) {
-                distance = currentDistance;
-            } else if (distance != currentDistance) {
-                distance = null; // different distance
-                break;
-            }
-        }
-
-        return distance;
     }
 }
 #endregion
