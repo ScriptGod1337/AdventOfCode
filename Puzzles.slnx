@@ -6,4 +6,5 @@
   <Project Path="Puzzle4/Puzzle4.csproj" />
   <Project Path="Puzzle5/Puzzle5.csproj" />
   <Project Path="Puzzle6/Puzzle6.csproj" />
+  <Project Path="Puzzle7/Puzzle7.csproj" />
 </Solution>
