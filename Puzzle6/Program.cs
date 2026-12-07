@@ -1,8 +1,9 @@
 ﻿using System.Diagnostics;
+using System.Numerics;
 using Common;
 
 #region part1
-part1();
+// part1();
 void part1() {
     var tree = loadTree();
 
@@ -42,6 +43,74 @@ void part1() {
         return costToNode;
     }
 }
+#endregion
+
+#region  part2
+part2();
+void part2() {
+    var tree = loadTree();
+    var gridSize = getGridSize();
+
+    // example
+    var target = 7;
+    List<(Vector2D path, double totalCost)> nodeCosts = [
+        (new(11,20), tree.TryShortestPath(1, target, _ => 1, out var _, out var c1) ? c1 : -1),
+        (new(10,22), tree.TryShortestPath(2, target, _ => 1, out var _, out var c2) ? c2 : -1),
+        (new(12,20), tree.TryShortestPath(3, target, _ => 1, out var _, out var c3) ? c3 : -1)
+    ];
+
+    // var target = 2026;
+    // List<(Vector2D path, double totalCost)> nodeCosts = [
+    //     (new(47,30), tree.TryShortestPath(1, target, _ => 1, out var _, out var c1) ? c1 : -1),
+    //     (new(29,59), tree.TryShortestPath(2, target, _ => 1, out var _, out var c2) ? c2 : -1),
+    //     (new(56,35), tree.TryShortestPath(3, target, _ => 1, out var _, out var c3) ? c3 : -1)
+    // ];
+
+    var nodeLocation = locate(nodeCosts);
+    Debug.Assert(nodeLocation.Count == 1, "Expected exactly one located point");
+    Console.WriteLine($"Located points: {string.Join(", ", nodeLocation)}");
+
+    IList<Vector2D> locate(List<(Vector2D path, double totalCost)> refs) {
+        int x0 = int.MinValue, x1 = int.MaxValue, y0 = int.MinValue, y1 = int.MaxValue;
+        foreach (var (p, d) in refs) {
+            x0 = (int)Math.Max(x0, p.X - d); x1 = (int)Math.Min(x1, p.X + d);
+            y0 = (int)Math.Max(y0, p.Y - d); y1 = (int)Math.Min(y1, p.Y + d);
+        }
+
+        var result = new List<Vector2D>();
+        for (var x = x0; x <= x1; x++) {
+            for (var y = y0; y <= y1; y++) {
+                var ok = true;
+                foreach (var (point, distance) in refs) {
+                    if (Math.Abs(x - point.X) + Math.Abs(y - point.Y) != distance) {
+                        ok = false;
+                        break;
+                    }
+                }
+
+                if (ok) {
+                    result.Add(new (x, y));
+                }
+            }
+        }
+
+        return result;
+    }
+
+    int getGridSize() {
+         // select nodes with exactly 2 adjacent nodes -> edge
+        var edgeNodes = tree.AdjacencyList.Where(kvp => kvp.Value.Count == 2).ToList();
+        Debug.Assert(edgeNodes.Count == 4);
+        
+        var firstEdge = edgeNodes.First().Key;
+        var farthestEdge = edgeNodes
+            .Where(k => k.Key != firstEdge)
+            .OrderByDescending(k => tree.TryShortestPath(firstEdge, k.Key, _ => 1, out var _, out var cost) ? cost : -1)
+            .Select(k => k.Key)
+            .First();
+        return farthestEdge / 2;
+    }
+}   
 #endregion
 
 Tree<int, int> loadTree() {
