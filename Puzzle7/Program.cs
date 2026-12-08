@@ -13,10 +13,14 @@ void part1() {
         .DistinctBy(item => item.key) // just remove multiple path definitions
         .ToDictionary(item => item.key, item => item.values);
 
+    var cache = new Dictionary<string, Vector2D>();
     var start = calculate("SHOVEL");
     Console.WriteLine($"Start: {start}");
 
     Vector2D calculate(string id) {
+        if (cache.TryGetValue(id, out var cached)) {
+            return cached;
+        }
         Vector2D result;
         var instruction = input[id];
 
@@ -44,6 +48,7 @@ void part1() {
         Debug.Assert(result != null);
         Console.WriteLine($"Calculated {id}: {result}");
 
+        cache[id] = result;
         return result;
     }
 }
